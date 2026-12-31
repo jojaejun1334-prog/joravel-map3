@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>조래블(Jo-ravel) 오이타 &amp; 뱃푸 정보 총 정리</title>
+    <!-- PWA 앱 설정 연결 -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF5A36">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="조래블맵">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+        /* 상단 네비게이션 */
+        header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; z-index: 999; flex-shrink: 0; gap: 8px; }
+        .logo-area { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .logo-badge { background: #FF5A36; color: white; font-weight: 700; padding: 4px 10px; border-radius: 20px; font-size: 12px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(255, 90, 54, 0.3); }
+        h1 { font-size: 14px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .yt-btn { background: #fee2e2; color: #dc2626; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+        .ig-btn { background: #fce7f3; color: #be185d; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+
+        /* 메인 컨테이너 */
+        .main-container { display: flex; flex: 1; position: relative; overflow: hidden; min-height: 0; }
+
+        /* 지도 영역 */
+        .map-section { flex: 1.2; background: #e2e8f0; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .map-iframe { width: 100%; height: 100%; border: none; filter: saturate(1.1) contrast(1.05); }
+
+        /* 장소 카드 사이드바 */
+        .sidebar { width: 440px; background: white; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; z-index: 50; box-shadow: -4px 0 20px rgba(0,0,0,0.05); min-height: 0; }
+        .sidebar-header { padding: 16px; border-bottom: 1px solid #f1f5f9; background: #fff; flex-shrink: 0; }
+        .sidebar-header h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .sidebar-header p { font-size: 11px; color: #64748b; }
+
+        .card-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .place-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; transition: all 0.2s ease; cursor: pointer; position: relative; }
+        .place-card:hover { border-color: #FF5A36; box-shadow: 0 4px 15px rgba(255, 90, 54, 0.1); }
+        .place-card.active { border-color: #FF5A36; background: #fffaf9; box-shadow: 0 4px 15px rgba(255, 90, 54, 0.15); }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
+        .place-num { background: #FF5A36; color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .place-title { font-size: 14px; font-weight: 700; color: #0f172a; flex: 1; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .place-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #f1f5f9; color: #475569; flex-shrink: 0; }
+
+        .card-desc { font-size: 11px; color: #475569; margin-bottom: 6px; line-height: 1.45; }
+        .tip-box { font-size: 11px; color: #0369a1; margin-bottom: 6px; background: #e0f2fe; padding: 6px 8px; border-radius: 6px; line-height: 1.4; }
+        .info-box { font-size: 11px; color: #334155; margin-bottom: 4px; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #f1f5f9; line-height: 1.5; }
+        .section-label { font-weight: 700; margin: 8px 0 4px 0; color: #0f172a; }
+        .section-label:first-child { margin-top: 0; }
+        .sub-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px dashed #e2e8f0; }
+        .sub-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .sub-label-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+        .sub-note { font-size: 10px; color: #64748b; }
+
+        .btn, .btn-hotel, .btn-ticket, .btn-guide, .btn-yt, .btn-ig {
+            padding: 3px 7px; border-radius: 4px; font-size: 10px; font-weight: 700;
+            text-decoration: none; cursor: pointer; border: none; display: inline-flex;
+            align-items: center; gap: 3px; color: white; flex-shrink: 0;
+        }
+        .btn { background: #FF5A36; font-weight: 600; }
+        .btn:hover { background: #e04828; }
+        .btn-hotel { background: #0284c7; }
+        .btn-hotel:hover { background: #0369a1; }
+        .btn-ticket { background: #16a34a; }
+        .btn-ticket:hover { background: #15803d; }
+        .btn-guide { background: #475569; }
+        .btn-guide:hover { background: #334155; }
+        .btn-yt { background: #dc2626; padding: 4px 8px; }
+        .btn-yt:hover { background: #b91c1c; }
+        .btn-ig { background: #db2777; padding: 4px 8px; }
+        .btn-ig:hover { background: #be185d; }
+
+        /* 모바일 대응 (반응형) */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; }
+            .map-section { height: 35dvh; flex: none; }
+            .sidebar { width: 100%; height: 65dvh; border-left: none; border-top: 1px solid #e2e8f0; }
+            h1 { font-size: 12px; }
+            .ig-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-badge">조래블</span>
+            <h1>오이타 &amp; 뱃푸 정보 총 정리</h1>
+        </div>
+        <div class="header-right">
+            <a href="https://www.instagram.com/j0ravel/" target="_blank" rel="noopener noreferrer" class="ig-btn">📷 인스타</a>
+            <a href="https://www.youtube.com/@jo-ravel" target="_blank" rel="noopener noreferrer" class="yt-btn">✈️ 조래블유튜브</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="map-section">
+            <iframe id="mapFrame" class="map-iframe" title="오이타 및 뱃푸 여행 지도" src="https://maps.google.com/maps?q=Beppu+Oita+Japan&t=m&z=11&output=embed"></iframe>
+        </div>
+
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🗺️ 조래블 영상에 나온 곳들</h2>
+                <p>카드를 누르면 해당 위치가 지도에 연동됩니다.</p>
+            </div>
+            <div class="card-list" id="cardList"></div>
+        </aside>
+    </div>
+
+    <script>
+        const travelData = [
+            {
+                step: 1,
+                name: "사파리 & 뱃푸 투어",
+                query: "African Safari Beppu Oita",
+                tag: "투어/추천",
+                desc: "사파리와 뱃푸를 묶어 둘러보는 투어 링크입니다. 아래 두 옵션 중 편한 쪽으로 선택해 보세요.",
+                tip: "마이리얼트립 링크는 조래블 채널 제휴 링크이며, 고고데이 링크는 영상 속 가이드님 안내 링크입니다.",
+                sections: [
+                    {
+                        title: "🚌 투어 예약",
+                        items: [
+                            {
+                                label: "사파리 뱃푸 투어 (마이리얼트립)",
+                                note: "조래블 추천 링크",
+                                href: "https://myrealt.rip/1Gcm551",
+                                text: "🎟️ 투어 보기",
+                                cls: "btn-ticket"
+                            },
+                            {
+                                label: "사파리 뱃푸 투어 (영상 가이드님 링크)",
+                                note: "영상 속 가이드님에게 직접 받고 싶을 때",
+                                href: "https://www.gogoday.com/ko/tours/detail?id=2447&userAgentNoMsg=1140",
+                                text: "🧭 가이드 링크",
+                                cls: "btn-guide"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                step: 2,
+                name: "신칸센 & 레일패스 이동",
+                query: "Oita Station Japan",
+                tag: "교통/패스",
+                desc: "이동 동선에 맞춰 신칸센 및 레일패스 옵션을 확인해 보세요.",
+                sections: [
+                    {
+                        title: "🚄 교통 / 패스",
+                        items: [
+                            {
+                                label: "신칸센 무료 + 레일패스 링크 (클룩)",
+                                href: "https://affiliate.klook.com/sl/goCP7ey",
+                                text: "🎟️ 바로 보기",
+                                cls: "btn-ticket"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                step: 3,
+                name: "오이타 숙소 & 맛집",
+                query: "Oita City Japan",
+                tag: "숙소/맛집",
+                desc: "가성비 숙소는 두 플랫폼 가격을 비교한 뒤 저렴한 쪽으로 예약하는 것을 추천합니다.",
+                tip: "숙소 비교 팁: 트립닷컴과 쿠팡 중 당일 요금·조건을 비교해 더 저렴한 곳으로 선택하세요.",
+                sections: [
+                    {
+                        title: "🏨 오이타 가성비 숙소 비교",
+                        items: [
+                            {
+                                label: "오이타 가성비 숙소 (트립닷컴)",
+                                href: "https://www.trip.com/t/YhCkKFa5nX2",
+                                text: "🛏️ 가격 비교",
+                                cls: "btn-hotel"
+                            },
+                            {
+                                label: "오이타 가성비 숙소 (쿠팡)",
+                                href: "https://influencers.coupang.com/s/joravel",
+                                text: "🛏️ 가격 비교",
+                                cls: "btn-hotel"
+                            }
+                        ]
+                    },
+                    {
+                        title: "🍽️ 맛집",
+                        items: [
+                            {
+                                label: "오이타 맛집 고로이치",
+                                href: "https://maps.app.goo.gl/ZD83GDkyBJhEjFwm6",
+                                text: "📍 구글맵",
+                                cls: "btn"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                step: 4,
+                name: "조래블 유튜브 & 인스타",
+                query: "Beppu Station Oita",
+                tag: "SNS/영상",
+                desc: "풀영상과 짧은 여행 소식·업데이트는 유튜브와 인스타그램에서 확인하세요.",
+                sections: [
+                    {
+                        title: "📱 공식 채널",
+                        items: [
+                            {
+                                label: "조래블 유튜브 풀영상 보러가기",
+                                href: "https://www.youtube.com/@jo-ravel/videos",
+                                text: "▶️ 풀영상 보기",
+                                cls: "btn-yt"
+                            },
+                            {
+                                label: "조래블 인스타그램",
+                                href: "https://www.instagram.com/j0ravel/",
+                                text: "📷 인스타 보기",
+                                cls: "btn-ig"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let activeIndex = 0;
+        const cardList = document.getElementById('cardList');
+        const mapFrame = document.getElementById('mapFrame');
+
+        function renderCards() {
+            cardList.innerHTML = '';
+
+            travelData.forEach((item, idx) => {
+                const card = document.createElement('article');
+                card.className = `place-card ${idx === activeIndex ? 'active' : ''}`;
+                card.addEventListener('click', () => selectPlace(idx));
+
+                const top = document.createElement('div');
+                top.className = 'card-top';
+
+                const left = document.createElement('div');
+                left.style.cssText = 'display:flex;align-items:center;min-width:0;flex:1;';
+
+                const num = document.createElement('div');
+                num.className = 'place-num';
+                num.textContent = item.step;
+
+                const title = document.createElement('div');
+                title.className = 'place-title';
+                title.textContent = item.name;
+
+                left.append(num, title);
+
+                const tag = document.createElement('span');
+                tag.className = 'place-tag';
+                tag.textContent = item.tag;
+
+                top.append(left, tag);
+
+                const desc = document.createElement('div');
+                desc.className = 'card-desc';
+                desc.textContent = item.desc;
+
+                card.append(top, desc);
+
+                if (item.tip) {
+                    const tip = document.createElement('div');
+                    tip.className = 'tip-box';
+                    tip.textContent = item.tip;
+                    card.appendChild(tip);
+                }
+
+                const infoBox = document.createElement('div');
+                infoBox.className = 'info-box';
+
+                item.sections.forEach((sec) => {
+                    const secTitle = document.createElement('div');
+                    secTitle.className = 'section-label';
+                    secTitle.textContent = sec.title;
+                    infoBox.appendChild(secTitle);
+
+                    sec.items.forEach((sub) => {
+                        const row = document.createElement('div');
+                        row.className = 'sub-item';
+
+                        const labelWrap = document.createElement('div');
+                        labelWrap.className = 'sub-label-wrap';
+
+                        const label = document.createElement('span');
+                        label.textContent = sub.label;
+                        labelWrap.appendChild(label);
+
+                        if (sub.note) {
+                            const note = document.createElement('span');
+                            note.className = 'sub-note';
+                            note.textContent = sub.note;
+                            labelWrap.appendChild(note);
+                        }
+
+                        const link = document.createElement('a');
+                        link.href = sub.href;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.className = sub.cls;
+                        link.textContent = sub.text;
+                        link.addEventListener('click', (e) => e.stopPropagation());
+
+                        row.append(labelWrap, link);
+                        infoBox.appendChild(row);
+                    });
+                });
+
+                card.appendChild(infoBox);
+                cardList.appendChild(card);
+            });
+        }
+
+        function updateActiveCard(idx, shouldScroll = false) {
+            const cards = cardList.querySelectorAll('.place-card');
+            cards.forEach((card, i) => {
+                card.classList.toggle('active', i === idx);
+            });
+            if (shouldScroll && cards[idx]) {
+                cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function selectPlace(idx) {
+            activeIndex = idx;
+            updateActiveCard(idx, true);
+
+            const item = travelData[idx];
+            mapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(item.query)}&t=m&z=13&output=embed`;
+        }
+
+        renderCards();
+    </script>
+</body>
+</html>
